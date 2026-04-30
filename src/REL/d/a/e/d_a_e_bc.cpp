@@ -1,5 +1,14 @@
 #include "d/a/e/d_a_e_bc.h"
 
+#include "d/d_sc_game.h"
+#include "d/d_stage_mgr.h"
+#include "d/snd/d_snd_wzsound.h"
+
+// const f32 dAcEbc_c::lbl_165_rodata_F4 = 5.0f;
+// const f32 dAcEbc_c::lbl_165_rodata_100 = 15.0f;
+// const f32 dAcEbc_c::lbl_165_rodata_200 = 4.0f;
+// const char dAcEbc_c::lbl_165_data_380[] = "find";
+
 SPECIAL_ACTOR_PROFILE(E_BC, dAcEbc_c, fProfile::E_BC, 0xD0, 0, 4099);
 
 STATE_DEFINE(dAcEbc_c, Standby);
@@ -65,11 +74,83 @@ void dAcEbc_c::finalizeState_RopeWalk() {}
 void dAcEbc_c::initializeState_FightStart() {}
 void dAcEbc_c::executeState_FightStart() {}
 void dAcEbc_c::finalizeState_FightStart() {}
-void dAcEbc_c::initializeState_FindCall() {}
+void dAcEbc_c::initializeState_FindCall() {
+    setAnimationWithSpeed("find", 4.0f);
+    field_0x134e = static_cast<u16>(15.0f + cM::rndF(5.0f));
+    field_0x1360 = 0;
+    startSound(SE_EBc_V_FIND);
+    mColliderList.CoSet();
+    unsetActorProperty(AC_PROP_0x1);
+    /*
+    setAnimationWithSpeed(lbl_165_data_380, lbl_165_rodata_200);
+    field_0x134e = static_cast<u16>(lbl_165_rodata_100 + cM::rndF(lbl_165_rodata_F4));
+    field_0x1360 = 0;
+    startSound(0x6f8);
+    mColliderList.CoSet();
+    mActorProperties &= ~(0x1);
+     */
+}
 void dAcEbc_c::executeState_FindCall() {}
-void dAcEbc_c::finalizeState_FindCall() {}
-void dAcEbc_c::initializeState_Fight() {}
-void dAcEbc_c::executeState_Fight() {}
+void dAcEbc_c::finalizeState_FindCall() {
+    setActorProperty(AC_PROP_0x1);
+}
+void dAcEbc_c::initializeState_Fight() {
+    field_0x1360 = 0;
+    if (mIsArcher) {
+        mStateMgr.changeState(StateID_AAttack);
+        if (mHasMonsterHorn) {
+            mMonsterHornModel.setRate(0.0f);
+            mMonsterHornModel.setFrame(0.0f);
+        }
+    } else {
+        setAnimationWithSpeed("walk_Bt", 8.0f);
+        field_0x13ac = 200.0f;
+        if (shift0_0x3 == 1) {
+            mUnkTimer3 = static_cast<s16>(40.0f + cM::rndF(40.0f));
+        } else if (shift0_0x3 == 2) {
+            mUnkTimer3 = static_cast<s16>(20.0f + cM::rndF(20.0f));
+        } else {
+            mUnkTimer3 = static_cast<s16>(50.0f + cM::rndF(50.0f));
+        }
+        field_0x1320 = 1;
+        if (field_0x1347 > -1) {
+            field_0x1347 = static_cast<s8>(60.0f + cM::rndF(30.0f));
+        }
+
+        field_0x13b0 = 0.0f;
+        field_0x13dc = 5.0f;
+        mColliderList.CoSet();
+        mRotationCopy.x = 0;
+        field_0x1317 = 1;
+        if (field_0x1344 == 0 && field_0x133b == 0) {
+            if (dStageMgr_c::GetInstance()->isSTIFAreaEldin()) {
+                if (!dScGame_c::isCurrentStage("D200") || mStartingPos.squareDistanceToXZ(mVec3_c(600.0f, 0.0f, -10455.0f)) < 1000000.0f) {
+                    if (dScGame_c::isCurrentStage("F200")) {
+                        field_0x134b = 1;
+                    } else {
+                        field_0x134b = 2;
+                    }
+                } else {
+                    field_0x134b = 4;
+                }
+            } else if (dScGame_c::isCurrentStage("F103") || dScGame_c::isCurrentStage("D100")) {
+                field_0x134b = 2;
+            }
+        } else {
+            field_0x134b = 3;
+            field_0x13b8 = 100000.0f;
+        }
+    }
+}
+void dAcEbc_c::executeState_Fight() {
+    if (field_0x133b < 3) {
+        field_0x1318 = 1;
+    }
+    field_0x131d = 1;
+    if (mUnkTimer6 != 0) {
+        mUnkTimer3 = static_cast<s16>(40.0f + cM::rndF(20.0f));
+    }
+}
 void dAcEbc_c::finalizeState_Fight() {}
 void dAcEbc_c::initializeState_Attack() {}
 void dAcEbc_c::executeState_Attack() {}
